@@ -1,0 +1,143 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap');
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #e9edf4;
+  --surface: #ffffff;
+  --panel: #f1f4f9;
+  --ink: #0b1526;
+  --ink-2: #16263f;
+  --text: #131b29;
+  --dim: #4d5a6e;
+  --border: #ccd5e2;
+  --accent: #b83d07;
+  --on-accent: #ffffff;
+  --teal: #0b6e5d;
+  --amber: #8a5c00;
+  --danger: #9c1c1c;
+  --danger-bg: #fdecec;
+  --shadow: 0 1px 2px rgb(11 21 38 / .05), 0 10px 30px -18px rgb(11 21 38 / .35);
+  --radius: 14px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--panel);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a101c;
+    --surface: #151e2e;
+    --panel: #1c283c;
+    --ink: #060b15;
+    --ink-2: #12203a;
+    --text: #edf2fa;
+    --dim: #a7b4c8;
+    --border: #2c3c56;
+    --accent: #e85d1f;
+    --on-accent: #ffffff;
+    --teal: #2fc4a8;
+    --amber: #f0b43c;
+    --danger: #ffb4b4;
+    --danger-bg: #3a1717;
+    --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 14px 34px -18px rgb(0 0 0 / .8);
+  }
+}
+
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+.font-display { font-family: "Archivo", system-ui, sans-serif; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Operations-console backdrop: a fine blueprint grid under a soft wash. */
+.blueprint {
+  background-image:
+    radial-gradient(60rem 28rem at 85% -8rem, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%),
+    radial-gradient(50rem 24rem at -10% -6rem, color-mix(in srgb, #2563eb 14%, transparent), transparent 65%),
+    linear-gradient(color-mix(in srgb, var(--text) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--text) 4%, transparent) 1px, transparent 1px);
+  background-size: auto, auto, 28px 28px, 28px 28px;
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
+}
+
+/* Deep ink hero with a signal-orange horizon — the one bold surface. */
+.hero {
+  background:
+    radial-gradient(34rem 16rem at 92% -30%, rgb(232 93 31 / .55), transparent 65%),
+    radial-gradient(28rem 18rem at -8% 115%, rgb(37 99 235 / .45), transparent 65%),
+    linear-gradient(135deg, var(--ink-2), var(--ink) 62%);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow);
+}
+.module-card { transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+@media (hover: hover) {
+  .module-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+}
+
+.field {
+  border: 1px solid var(--border);
+  border-radius: .8rem;
+  background: var(--surface);
+  color: var(--text);
+}
+.field:disabled { background: var(--panel); color: var(--dim); }
+
+.btn-primary {
+  border-radius: .9rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: .7rem 1.25rem;
+  font-weight: 800;
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--accent) 80%, transparent);
+}
+.btn-primary:hover { filter: brightness(1.08); }
+
+.dragging { opacity: .45; }
+.drop-target { outline: 2px dashed var(--accent); outline-offset: 2px; }
+[draggable="true"] { cursor: grab; }
+[draggable="true"]:active { cursor: grabbing; }
+
+@layer base {
+  /* Comfortable touch targets on every device. */
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.75rem;
+  }
+  input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+  :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--accent) 75%, transparent);
+    outline-offset: 2px;
+  }
+  img { max-width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

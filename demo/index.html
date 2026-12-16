@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>ERP System Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#e9eef5; --surface:#ffffff; --surface2:#f2f6fb; --ink:#0e1b2e; --muted:#52657c;
+  --line:#d5dfea; --navy:#10264a; --navy2:#0b1a36; --teal:#087f7a; --teal-soft:#e0f3f1;
+  --coral:#d94f30; --coral-soft:#fdeae5; --amber:#b57408; --amber-soft:#fdf0d8;
+  --violet:#5b4bc4; --violet-soft:#ebe8fb; --green:#1d7a3a; --green-soft:#e2f3e7;
+  --blue:#1663c7; --blue-soft:#e3eefc; --shadow:0 10px 30px rgba(16,38,74,.10);
+  --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0a1120; --surface:#131e33; --surface2:#18263f; --ink:#edf3fc; --muted:#a7b8cf;
+    --line:#2a3c5c; --navy:#162c55; --navy2:#0d1c3a; --teal:#2dd4c4; --teal-soft:#0e3336;
+    --coral:#ff8a6b; --coral-soft:#3d2019; --amber:#f5bc55; --amber-soft:#3a2d10;
+    --violet:#b3a6ff; --violet-soft:#28224e; --green:#6fdc8c; --green-soft:#14301d;
+    --blue:#7db3f7; --blue-soft:#152c4d; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.5;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input,summary{min-height:40px;font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:18px 18px 56px}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;background:var(--navy2);color:#eef4ff;border-radius:24px;padding:34px 34px 28px;box-shadow:var(--shadow)}
+.hero::before{content:"";position:absolute;right:-70px;top:-70px;width:300px;height:300px;border:44px solid rgba(45,212,196,.22);border-radius:50%}
+.hero::after{content:"";position:absolute;right:150px;bottom:-120px;width:220px;height:220px;background:rgba(217,79,48,.28);border-radius:36px;transform:rotate(24deg)}
+.hero>*{position:relative;z-index:1}
+.demo-pill{display:inline-flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#f5bc55;color:#241a02;font-weight:800;font-size:.82rem;padding:7px 14px;border-radius:999px}
+.hero h1{font-size:clamp(2rem,5.2vw,3.4rem);line-height:1.05;margin:18px 0 10px;letter-spacing:-.02em;max-width:15ch}
+.hero h1 em{font-style:normal;color:#2dd4c4}
+.hero p{max-width:62ch;color:#c3d3ec;margin:0 0 20px;font-size:1.02rem}
+.hero-stats{display:flex;flex-wrap:wrap;gap:10px}
+.hero-stats div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 16px;min-width:128px}
+.hero-stats b{display:block;font-size:1.3rem;font-family:"JetBrains Mono",monospace}
+.hero-stats span{font-size:.78rem;color:#aebfd9;font-weight:600}
+
+/* ---------- Session bar ---------- */
+.session{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px}
+.session h2{margin:0 0 2px;font-size:1.02rem}
+.session .sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.session-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:14px;align-items:end}
+label.f{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:5px}
+select,input[type=text],input[type=number],input[type=search]{width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--ink)}
+.role-btns{display:flex;flex-wrap:wrap;gap:8px}
+.role-btns button{flex:1 1 140px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:12px;padding:9px 10px;font-weight:700;font-size:.88rem;text-align:left}
+.role-btns button small{display:block;font-weight:500;color:var(--muted);font-size:.74rem}
+.role-btns button[aria-pressed=true]{border-color:var(--teal);background:var(--teal-soft);box-shadow:inset 0 0 0 1px var(--teal)}
+.who{margin-top:12px;font-size:.88rem;background:var(--blue-soft);border-radius:11px;padding:9px 13px;font-weight:600}
+
+/* ---------- App layout ---------- */
+.app{display:grid;grid-template-columns:216px 1fr;gap:16px;margin-top:16px;align-items:start}
+nav.side{position:sticky;top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px;display:flex;flex-direction:column;gap:3px}
+nav.side button{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--ink);border-radius:11px;padding:8px 10px;font-weight:600;font-size:.92rem;text-align:left;min-height:42px}
+nav.side button:hover{background:var(--surface2)}
+nav.side button[aria-current=true]{background:var(--navy);color:#eef4ff}
+nav.side button[aria-current=true] .mono{background:rgba(255,255,255,.16);color:#fff}
+.mono{flex:0 0 auto;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-size:.68rem;font-weight:700}
+.c-teal{background:var(--teal-soft);color:var(--teal)} .c-coral{background:var(--coral-soft);color:var(--coral)}
+.c-amber{background:var(--amber-soft);color:var(--amber)} .c-violet{background:var(--violet-soft);color:var(--violet)}
+.c-green{background:var(--green-soft);color:var(--green)} .c-blue{background:var(--blue-soft);color:var(--blue)}
+main{min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+.panel h2{margin:0 0 4px;font-size:1.35rem;letter-spacing:-.01em}
+.panel h3{margin:0 0 8px;font-size:1.02rem}
+.lede{color:var(--muted);margin:0 0 16px;max-width:72ch;font-size:.94rem}
+.grid{display:grid;gap:12px}
+.g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.card h3{display:flex;align-items:center;gap:9px}
+.card p{color:var(--muted);font-size:.88rem;margin:4px 0 10px}
+.big{font-family:"JetBrains Mono",monospace;font-size:1.7rem;font-weight:700;line-height:1.1}
+.lbl{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tag{display:inline-block;font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.t-green{background:var(--green-soft);color:var(--green)} .t-amber{background:var(--amber-soft);color:var(--amber)}
+.t-coral{background:var(--coral-soft);color:var(--coral)} .t-blue{background:var(--blue-soft);color:var(--blue)}
+.t-violet{background:var(--violet-soft);color:var(--violet)} .t-teal{background:var(--teal-soft);color:var(--teal)}
+.btn{border:0;background:var(--navy);color:#eef4ff;border-radius:11px;padding:9px 16px;font-weight:700;font-size:.9rem}
+.btn.teal{background:var(--teal);color:#04211f}
+@media (prefers-color-scheme:light){.btn.teal{color:#fff}}
+.btn.ghost{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
+.btn.small{padding:6px 12px;font-size:.83rem;min-height:38px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row-flex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spacer{flex:1}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.toolbar input[type=search]{flex:1 1 200px}
+.toolbar select{width:auto;flex:0 1 190px}
+.chip-btn{border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:7px 16px;font-weight:700;font-size:.86rem;min-height:38px}
+.chip-btn[aria-pressed=true]{background:var(--navy);color:#eef4ff;border-color:var(--navy)}
+
+/* records as flexible rows — never a sideways-scrolling table */
+.records{display:flex;flex-direction:column;gap:8px}
+.rec{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:12px 14px}
+.rec .main{flex:1 1 180px;min-width:0}
+.rec .main b{display:block}
+.rec .meta{color:var(--muted);font-size:.8rem;font-family:"JetBrains Mono",monospace;overflow-wrap:anywhere}
+.rec .val{font-family:"JetBrains Mono",monospace;font-weight:700}
+.rec .sub2{color:var(--muted);font-size:.83rem}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:38px;height:38px;min-height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:1.05rem}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--teal)}
+.bar i.coral{background:var(--coral)} .bar i.amber{background:#e09a12} .bar i.violet{background:var(--violet)} .bar i.blue{background:var(--blue)}
+
+/* drag and drop */
+.draggable{cursor:grab}
+.draggable.drag-over{outline:3px dashed var(--teal);outline-offset:-3px}
+.drag-tools{display:flex;gap:5px;margin-left:auto}
+.drag-tools button{width:38px;height:38px;min-height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800}
+.grip{color:var(--muted);font-size:.8rem;font-weight:700;letter-spacing:.1em}
+.widget-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.form-grid .full{grid-column:1/-1}
+.calc-out{background:var(--navy2);color:#eef4ff;border-radius:14px;padding:18px}
+.calc-out table{width:100%;border-collapse:collapse;font-size:.92rem}
+.calc-out td{padding:5px 0}
+.calc-out td:last-child{text-align:right;font-family:"JetBrains Mono",monospace;font-weight:700}
+.calc-out tr.total td{border-top:1px solid rgba(255,255,255,.3);padding-top:11px;font-size:1.12rem;color:#2dd4c4}
+.notice{border-radius:13px;padding:14px 16px;font-size:.92rem;font-weight:600}
+.notice.deny{background:var(--coral-soft);color:var(--ink);border:1.5px solid var(--coral)}
+.notice.ok{background:var(--green-soft);border:1.5px solid var(--green)}
+.notice.info{background:var(--blue-soft)}
+.sec-card .mono{width:38px;height:38px}
+.audit{font-family:"JetBrains Mono",monospace;font-size:.78rem;display:flex;flex-direction:column;gap:6px}
+.audit div{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;overflow-wrap:anywhere}
+.empty{color:var(--muted);text-align:center;padding:22px 10px;font-weight:600}
+.switch{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.85rem;min-height:40px;cursor:pointer}
+.switch input{width:22px;height:22px;accent-color:var(--teal)}
+.mfa-auth{background:var(--navy2);color:#eef4ff;border-radius:14px;padding:16px;margin:12px 0}
+.mfa-auth .lbl{color:#aebfd9}
+.mfa-code{font-family:"JetBrains Mono",monospace;font-size:2.1rem;font-weight:700;letter-spacing:.22em;color:#2dd4c4;line-height:1.2;overflow-wrap:anywhere}
+.mfa-auth p{color:#c3d3ec;font-size:.84rem;margin:6px 0 0}
+.mfa-input{font-family:"JetBrains Mono",monospace;font-size:1.25rem;letter-spacing:.3em;text-align:center}
+.test-row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-start;background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:12px 14px}
+.test-row .main{flex:1 1 220px;min-width:0}
+.test-row .main b{display:block}
+.test-row .sub2{color:var(--muted);font-size:.85rem}
+#toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--navy2);color:#eef4ff;padding:12px 20px;border-radius:13px;font-weight:700;font-size:.92rem;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+footer{color:var(--muted);font-size:.86rem;text-align:center;padding:8px 12px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+@media (max-width:1020px){
+  .g3{grid-template-columns:repeat(2,1fr)}
+  .form-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  nav.side{position:static;flex-direction:row;flex-wrap:wrap}
+  nav.side button{flex:1 1 31%;justify-content:flex-start;font-size:.84rem;padding:7px 8px;gap:7px}
+  .session-grid{grid-template-columns:1fr}
+}
+@media (max-width:580px){
+  .wrap{padding:10px 10px 48px}
+  .hero{padding:24px 20px 22px;border-radius:20px}
+  .panel{padding:16px 14px}
+  .g3,.g2{grid-template-columns:1fr}
+  nav.side button{flex:1 1 46%}
+  .hero-stats div{flex:1 1 40%;min-width:0}
+  .form-grid{grid-template-columns:1fr 1fr}
+  .rec .main{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="demo-pill">PUBLIC DEMO · Sample data only · Entries reset on reload</span>
+    <h1>One ERP for <em>every business.</em></h1>
+    <p>Small shop or large group — pick an industry template, drag modules into the shape of your company, run payroll, track inbound containers and rolls, and keep finance, stock, sales and projects in one place. Try everything below: nothing you type is saved or sent anywhere.</p>
+    <div class="hero-stats">
+      <div><b>12</b><span>industry templates</span></div>
+      <div><b>13</b><span>working demo screens</span></div>
+      <div><b>3</b><span>sample companies</span></div>
+      <div><b>0</b><span>passwords collected</span></div>
+    </div>
+  </header>
+
+  <section class="session" aria-label="Simulated demo sign-in">
+    <h2>Simulated sign-in — pick a demo role</h2>
+    <p class="sub">This public demo never asks for a password. <b>MFA is switched on</b> — choose a sample company and a role, then try the simulated authenticator enrolment and sign-in code challenge in the Security screen. Demo codes are shown in the app, for sample accounts only; no real passwords or secrets are collected.</p>
+    <div class="session-grid">
+      <div>
+        <label class="f" for="companySel">Sample company</label>
+        <select id="companySel" onchange="switchCompany(this.value)"></select>
+      </div>
+      <div class="role-btns" id="roleBtns" role="group" aria-label="Demo role"></div>
+    </div>
+    <div class="who" id="whoBar" aria-live="polite"></div>
+  </section>
+
+  <div class="app">
+    <nav class="side" id="sideNav" aria-label="ERP modules"></nav>
+    <main id="view" tabindex="-1"></main>
+  </div>
+
+  <footer>Public ERP demo with invented sample companies and figures. Payroll and tax rules in a real deployment are configured per country and company, and verified locally before legal filing.</footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================= Sample data (invented, in-memory only) ================= */
+function emp(p,a){return a.map(function(e,i){return{id:p+"-EMP-"+(101+i),name:e[0],role:e[1],dept:e[2],basic:e[3],status:e[4]||"Active"}})}
+function inv(p,a){return a.map(function(e,i){return{id:p+"-SKU-"+(501+i),name:e[0],loc:e[1],qty:e[2],min:e[3],unit:e[4],cost:e[5]}})}
+function invc(p,a){return a.map(function(e,i){return{id:p+"-INV-"+(1001+i),customer:e[0],amount:e[1],status:e[2],due:e[3]}})}
+function pos(p,a){return a.map(function(e,i){return{id:p+"-PO-"+(301+i),supplier:e[0],item:e[1],amount:e[2],status:e[3]}})}
+function deals(p,a){return a.map(function(e,i){return{id:p+"-CRM-"+(71+i),name:e[0],company:e[1],value:e[2],stage:e[3]}})}
+function work(p,a){return a.map(function(e,i){return{id:p+"-WO-"+(41+i),name:e[0],line:e[1],pct:e[2],due:e[3]}})}
+function proj(p,a){return a.map(function(e,i){return{id:p+"-PRJ-"+(11+i),name:e[0],owner:e[1],pct:e[2],status:e[3]}})}
+
+var COMPANIES={
+nova:{key:"nova",name:"Nova Retail Co.",kind:"Retail / POS · Small business · 1 store",prefix:"NOV",cur:"$",
+ users:{admin:"Sara (Owner)",manager:"Omar (Store Manager)",staff:"Lina (Cashier)"},
+ employees:emp("NOV",[["Sara Haddad","Owner","Management",4200],["Omar Nasser","Store Manager","Retail",3100],["Lina Park","Cashier","Retail",1750],["Diego Ruiz","Stock Assistant","Warehouse",1650],["Maya Chen","Sales Associate","Retail",1850,"On leave"]]),
+ inventory:inv("NOV",[["Ceramic dinner set","Aisle 2",48,15,"sets",34],["LED desk lamp","Aisle 4",9,20,"pcs",18],["Cotton bath towels","Aisle 1",220,60,"pcs",6],["Stainless bottle 750ml","Aisle 3",132,40,"pcs",9],["Gift wrap rolls","Back room",64,25,"rolls",3],["Scented candles","Aisle 5",12,30,"pcs",7]]),
+ invoices:invc("NOV",[["Walk-in POS sales — week",18450,"Paid","—"],["Cafe Bloom (wholesale)",2340,"Open","in 6 days"],["Hotel Mira (wholesale)",5120,"Open","in 12 days"],["Office Hub Ltd",980,"Overdue","3 days ago"]]),
+ pos:pos("NOV",[["BrightHome Supply","LED desk lamps ×120",2160,"Awaiting approval"],["Textile World","Cotton towels ×500",3000,"Approved"],["Casa Ceramics","Dinner sets ×80",2720,"Received"]]),
+ deals:deals("NOV",[["Wholesale starter order","Cafe Bloom",2400,"Proposal"],["Seasonal decor bundle","Hotel Mira",6800,"Negotiation"],["New branch fit-out","Office Hub Ltd",12500,"Qualified"],["Monthly supplies","Studio Nine",900,"Lead"]]),
+ work:work("NOV",[["Gift hamper assembly","Packing bench",65,"Tomorrow"],["Price-tag new arrivals","Back room",30,"Today"],["Window display build","Storefront",80,"Friday"]]),
+ projects:proj("NOV",[["Second store opening","Sara",45,"On track"],["Online shop launch","Omar",70,"On track"],["Loyalty program","Maya",20,"At risk"]]),
+ logs:[{time:"07:40",shift:"Morning",containers:1,rolls:6,note:"Supplier delivery, gate 1"},{time:"11:15",shift:"Morning",containers:0,rolls:4,note:"Gift wrap — RFL"},{time:"15:05",shift:"Afternoon",containers:1,rolls:5,note:"Textiles restock"}],
+ expenses:[["Store rent",3200],["Utilities",640],["Marketing",480],["Delivery fuel",310]]},
+atlas:{key:"atlas",name:"Atlas Manufacturing Group",kind:"Manufacturing · Large business · 3 plants, 2 currencies",prefix:"ATL",cur:"$",
+ users:{admin:"Priya (IT Admin)",manager:"Karim (Plant Manager)",staff:"Jonas (Line Supervisor)"},
+ employees:emp("ATL",[["Priya Sharma","IT Administrator","IT",6800],["Karim Aziz","Plant Manager","Operations",8200],["Jonas Weber","Line Supervisor","Production",4600],["Aisha Bello","Quality Engineer","Quality",5400],["Tom Becker","Maintenance Lead","Engineering",5100],["Rana Khalil","HR Officer","People",4300,"On leave"]]),
+ inventory:inv("ATL",[["Steel coil 2mm","Plant 1 · Bay 4",86,40,"coils",1250],["Film rolls (RFL)","Plant 1 · Bay 7",340,120,"rolls",95],["Hydraulic pumps","Plant 2 · Stores",14,20,"pcs",780],["Control boards","Plant 2 · ESD",460,150,"pcs",64],["Packaging pallets","Plant 3 · Yard",1900,600,"pcs",11],["Bearing sets","Plant 1 · Stores",38,60,"sets",142]]),
+ invoices:invc("ATL",[["Northwind Industries",184000,"Paid","—"],["Helios Energy",96200,"Open","in 18 days"],["TransRail GmbH",143500,"Open","in 9 days"],["BluePort Shipping",48750,"Overdue","5 days ago"]]),
+ pos:pos("ATL",[["SteelWorks International","Steel coil 2mm ×60",75000,"Awaiting approval"],["RFL Materials","Film rolls ×400",38000,"Approved"],["Precision Parts Co","Bearing sets ×200",28400,"Awaiting approval"]]),
+ deals:deals("ATL",[["3-year supply agreement","Helios Energy",1200000,"Negotiation"],["Custom line equipment","TransRail GmbH",460000,"Proposal"],["Spare parts contract","BluePort Shipping",180000,"Qualified"],["New plant tender","Orion Foods",2400000,"Lead"]]),
+ work:work("ATL",[["Batch A-2291 housings","Plant 1 · Line 2",72,"Tomorrow"],["Control board assembly","Plant 2 · SMT",45,"Friday"],["Export order packing","Plant 3 · Dispatch",88,"Today"]]),
+ projects:proj("ATL",[["Plant 3 automation","Karim",58,"On track"],["ISO 9001 recertification","Aisha",82,"On track"],["ERP rollout — Plant 2","Priya",35,"At risk"]]),
+ logs:[{time:"06:20",shift:"Morning",containers:4,rolls:38,note:"Steel coil, gate 2"},{time:"10:45",shift:"Morning",containers:2,rolls:31,note:"RFL film rolls to Line 2"},{time:"14:30",shift:"Afternoon",containers:3,rolls:27,note:"Components, Plant 2"}],
+ expenses:[["Energy",48200],["Plant leases",36500],["Maintenance",18900],["Logistics",22400]]},
+harbor:{key:"harbor",name:"Harbor Logistics",kind:"Warehouse & rolls · Medium business · 2 warehouses",prefix:"HAR",cur:"$",
+ users:{admin:"Nadia (Operations Director)",manager:"Faisal (Warehouse Manager)",staff:"Ravi (Gate Supervisor)"},
+ employees:emp("HAR",[["Nadia Rahman","Operations Director","Management",7100],["Faisal Qureshi","Warehouse Manager","Warehouse",4900],["Ravi Menon","Gate Supervisor","Inbound",3400],["Elena Petrova","Inventory Controller","Warehouse",3900],["Sam Okafor","Forklift Lead","Warehouse",3100]]),
+ inventory:inv("HAR",[["RFL paper rolls 120gsm","WH1 · Rack C",512,200,"rolls",88],["RFL film rolls","WH1 · Rack D",96,150,"rolls",95],["Shrink wrap","WH2 · Rack A",740,250,"rolls",14],["Euro pallets","WH2 · Yard",1280,400,"pcs",12],["Cartons large","WH1 · Rack F",8600,3000,"pcs",1],["Strapping coils","WH2 · Rack B",44,60,"coils",39]]),
+ invoices:invc("HAR",[["Gulf Packaging",42800,"Paid","—"],["City Print House",17600,"Open","in 7 days"],["FreshFoods Distribution",26400,"Open","in 14 days"],["AlNoor Trading",9200,"Overdue","2 days ago"]]),
+ pos:pos("HAR",[["RFL Materials","Paper rolls 120gsm ×600",52800,"Awaiting approval"],["PalletPro","Euro pallets ×800",9600,"Approved"],["PackSupply","Shrink wrap ×500",7000,"Received"]]),
+ deals:deals("HAR",[["Annual storage contract","Gulf Packaging",310000,"Negotiation"],["Cross-dock service","FreshFoods",96000,"Proposal"],["Roll supply agreement","City Print House",74000,"Qualified"],["3PL overflow","AlNoor Trading",38000,"Lead"]]),
+ work:work("HAR",[["Container devanning ×6","WH1 · Dock 3",55,"Today"],["Roll quality inspection","WH1 · QC",70,"Tomorrow"],["Outbound consolidation","WH2 · Dock 1",40,"Friday"]]),
+ projects:proj("HAR",[["Barcode scanning rollout","Elena",64,"On track"],["WH2 racking expansion","Faisal",30,"On track"],["Customer portal","Nadia",18,"At risk"]]),
+ logs:[{time:"06:05",shift:"Morning",containers:6,rolls:42,note:"Inbound Group — dock 3"},{time:"09:50",shift:"Morning",containers:4,rolls:35,note:"RFL rolls issued to City Print"},{time:"13:20",shift:"Afternoon",containers:5,rolls:29,note:"WH2 receiving"}],
+ expenses:[["Warehouse leases",21400],["Fuel & transport",9800],["Equipment hire",6300],["Insurance",4100]]}
+};
+
+var MODULES=[
+ {id:"dashboard",label:"Dashboard",code:"DB",c:"teal",core:true,desc:"Live widgets for the whole business"},
+ {id:"templates",label:"Templates",code:"TP",c:"violet",core:true,desc:"Start from an industry, not a blank page"},
+ {id:"builder",label:"Drag-&-drop builder",code:"BD",c:"coral",core:true,desc:"Reorder and switch modules, no code"},
+ {id:"operations",label:"Containers & rolls",code:"OP",c:"amber",desc:"Inbound containers and RFL roll usage"},
+ {id:"payroll",label:"HR & payroll",code:"HR",c:"violet",desc:"Employees, leave, payroll runs, payslips"},
+ {id:"finance",label:"Finance",code:"FI",c:"green",desc:"Invoices, bills, profit & loss, bank"},
+ {id:"inventory",label:"Inventory",code:"IN",c:"teal",desc:"Stock, bins, lots, low-stock alerts"},
+ {id:"purchasing",label:"Purchasing",code:"PO",c:"blue",desc:"Suppliers, orders, approvals, receiving"},
+ {id:"sales",label:"Sales & CRM",code:"CR",c:"coral",desc:"Pipeline, quotes, orders, customers"},
+ {id:"manufacturing",label:"Manufacturing",code:"MF",c:"amber",desc:"Work orders, BOMs, quality checks"},
+ {id:"projects",label:"Projects",code:"PJ",c:"blue",desc:"Tasks, owners, budgets, progress"},
+ {id:"custom",label:"Custom entities",code:"CU",c:"green",desc:"Your own fields and records, no code"},
+ {id:"security",label:"Security",code:"SE",c:"coral",core:true,desc:"Roles, tenant isolation, audit logs"}
+];
+var TEMPLATES=[
+ ["General small business","small","Sales, stock, invoices and payroll without the clutter.",["operations","payroll","finance","inventory","purchasing","sales","custom"]],
+ ["Retail / POS","small","Stores, tills, price lists, loyalty and replenishment.",["payroll","finance","inventory","purchasing","sales","custom"]],
+ ["Trading & distribution","both","Quotes, landed cost, multi-warehouse stock and credit limits.",["operations","payroll","finance","inventory","purchasing","sales","custom"]],
+ ["Warehouse & rolls","both","Inbound containers, RFL roll usage, bins, lots and dispatch.",["operations","payroll","finance","inventory","purchasing","sales","projects","custom"]],
+ ["Manufacturing","large","BOMs, work orders, quality, maintenance and costing.",["operations","payroll","finance","inventory","purchasing","sales","manufacturing","projects","custom"]],
+ ["Large multi-company group","large","Branches, currencies, approvals, permissions and consolidation.",["operations","payroll","finance","inventory","purchasing","sales","manufacturing","projects","custom"]],
+ ["Services & agency","small","Clients, projects, timesheets, retainers and billing.",["payroll","finance","sales","projects","custom"]],
+ ["Construction","large","Sites, BOQs, subcontractors, equipment and progress billing.",["operations","payroll","finance","inventory","purchasing","projects","custom"]],
+ ["Restaurant & cafe","small","Menu, recipes, kitchen stock, shifts and daily sales.",["payroll","finance","inventory","purchasing","sales","custom"]],
+ ["Clinic & healthcare","both","Appointments, patients, pharmacy stock and insurance claims.",["payroll","finance","inventory","purchasing","sales","custom"]],
+ ["Education","both","Students, classes, fees, timetables and staff payroll.",["payroll","finance","sales","projects","custom"]],
+ ["E-commerce","both","Catalog, orders, fulfilment, returns and marketplaces.",["operations","payroll","finance","inventory","purchasing","sales","custom"]]
+];
+
+/* Tenant-scoped demo state: custom data, audit trail and layout config live
+   on each company, never in shared session state. */
+var TENANT_SEED={
+ nova:{template:"Retail / POS",fields:[{id:"f1",entity:"Inventory",name:"Season",type:"Dropdown"}],
+   entities:[{name:"Delivery vans",fields:["Plate","Route"],records:[["VAN-12","City centre"]]}]},
+ atlas:{template:"Manufacturing",fields:[{id:"f1",entity:"Inventory",name:"Heat / lot no.",type:"Text"}],
+   entities:[{name:"Production lines",fields:["Line","Plant"],records:[["Line 2","Plant 1"],["SMT","Plant 2"]]}]},
+ harbor:{template:"Warehouse & rolls",fields:[{id:"f1",entity:"Inventory",name:"Batch / lot no.",type:"Text"}],
+   entities:[{name:"Vehicles",fields:["Plate","Type"],records:[["TRK-204","Container truck"],["FL-07","Forklift"]]}]}
+};
+Object.keys(COMPANIES).forEach(function(k){
+  COMPANIES[k].customFields=TENANT_SEED[k].fields;
+  COMPANIES[k].customEntities=TENANT_SEED[k].entities;
+  COMPANIES[k].audit=[]; COMPANIES[k]._cfg=null;
+  /* Simulated MFA, per company and per sample account. Demo codes only:
+     no TOTP secret is generated, shown, stored or collected here. */
+  COMPANIES[k].mfa={required:true,accounts:{}};
+  ["admin","manager","staff"].forEach(function(r){
+    COMPANIES[k].mfa.accounts[r]={enrolled:false,verified:false,code:null,purpose:null,expiresAt:0,attempts:0,used:[],msg:null};
+  });
+});
+
+/* ================= State (memory only — reload resets) ================= */
+var S={
+ company:"harbor", role:"admin", view:"dashboard",
+ order:MODULES.map(function(m){return m.id}),
+ enabled:{}, widgets:["revenue","containers","rolls","lowstock","payroll","pipeline"],
+ templateFilter:"all", appliedTemplate:"Warehouse & rolls",
+ invSearch:"", invFilter:"all", empSearch:"",
+ pay:{emp:0,ot:10,allow:250,deduct:80,tax:10}, payrollRun:null,
+ seq:1, idorResult:null
+};
+MODULES.forEach(function(m){S.enabled[m.id]=true});
+
+function C(){return COMPANIES[S.company]}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function money(n){var r=Math.round(Number(n)||0);return (r<0?"-":"")+C().cur+Math.abs(r).toLocaleString("en-US")}
+function clampNum(v,min,max){v=Number(v);if(!isFinite(v))return min;return Math.min(max,Math.max(min,v))}
+function mod(id){return MODULES.filter(function(m){return m.id===id})[0]}
+function canSeeMoney(){return S.role!=="staff"}
+function audit(action){
+  var t=new Date();var hh=String(t.getHours()).padStart(2,"0"),mm=String(t.getMinutes()).padStart(2,"0"),ss=String(t.getSeconds()).padStart(2,"0");
+  C().audit.unshift(hh+":"+mm+":"+ss+" · "+C().prefix+" · "+S.role+" · "+action);
+  if(C().audit.length>14)C().audit.pop();
+}
+var toastTimer;
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600)}
+function totals(){var c=0,r=0;C().logs.forEach(function(l){c+=l.containers;r+=l.rolls});return{containers:c,rolls:r}}
+function lowStock(){return C().inventory.filter(function(i){return i.qty<i.min})}
+function payrollTotal(){return C().employees.reduce(function(a,e){return a+e.basic},0)}
+
+/* ================= Chrome ================= */
+function renderChrome(){
+  document.getElementById("companySel").innerHTML=Object.keys(COMPANIES).map(function(k){
+    return '<option value="'+k+'"'+(k===S.company?" selected":"")+'>'+esc(COMPANIES[k].name)+" — "+esc(COMPANIES[k].kind)+"</option>"}).join("");
+  var roles=[["admin","Continue as Admin demo","Full access, builder, security"],
+             ["manager","Continue as Manager demo","Operations, approvals, reports"],
+             ["staff","Continue as Staff demo","Daily work only — no payroll/finance"]];
+  document.getElementById("roleBtns").innerHTML=roles.map(function(r){
+    return '<button type="button" aria-pressed="'+(S.role===r[0])+'" onclick="switchRole(\''+r[0]+'\')">'+r[1]+"<small>"+r[2]+"</small></button>"}).join("");
+  var ma=mfaAcct();
+  document.getElementById("whoBar").innerHTML="You are viewing <b>"+esc(C().name)+"</b> as <b>"+esc(C().users[S.role])+"</b> ("+S.role+"). Only this company's sample records exist in this session — switch company or role and watch every screen, total and export change."+
+  '<div class="row-flex" style="margin-top:9px"><span class="tag t-green">MFA on'+(C().mfa.required?" · required for every user":" · optional by Admin policy")+'</span>'+
+  '<span class="tag '+(ma.enrolled?"t-teal":"t-amber")+'">This sample account: '+(ma.enrolled?(ma.verified?"enrolled · code verified":"enrolled"):"not enrolled yet")+'</span>'+
+  '<button class="btn ghost small" onclick="go(\'security\')">'+(ma.enrolled?"Try the MFA sign-in challenge":"Enrol in MFA (demo)")+"</button></div>";
+  document.getElementById("sideNav").innerHTML=S.order.filter(function(id){return S.enabled[id]}).map(function(id){
+    var m=mod(id);
+    return '<button type="button" aria-current="'+(S.view===id)+'" onclick="go(\''+id+'\')"><span class="mono c-'+m.c+'">'+m.code+"</span>"+esc(m.label)+"</button>"}).join("");
+}
+function go(v){
+  if(!mod(v))return;
+  if(!S.enabled[v]){toast(mod(v).label+" is switched off for this template — turn it on in the builder");v="builder"}
+  S.view=v;S.idorResult=null;render();document.getElementById("view").scrollIntoView({block:"start",behavior:"smooth"});
+}
+function defaultCfg(k){var en={};MODULES.forEach(function(m){en[m.id]=true});
+  return{order:MODULES.map(function(m){return m.id}),enabled:en,
+    widgets:["revenue","containers","rolls","lowstock","payroll","pipeline"],appliedTemplate:TENANT_SEED[k].template}}
+function switchCompany(k){
+  if(!COMPANIES[k]||k===S.company)return;
+  C()._cfg={order:S.order,enabled:S.enabled,widgets:S.widgets,appliedTemplate:S.appliedTemplate};
+  S.company=k;
+  var cfg=C()._cfg||defaultCfg(k);
+  S.order=cfg.order;S.enabled=cfg.enabled;S.widgets=cfg.widgets;S.appliedTemplate=cfg.appliedTemplate;
+  S.pay.emp=0;S.payrollRun=null;S.idorResult=null;S.invSearch="";S.empSearch="";S.invFilter="all";
+  if(!S.enabled[S.view])S.view="dashboard";
+  audit("switched demo tenant to "+C().name);render();toast("Now viewing "+C().name+" — all records changed");
+}
+function switchRole(r){if(["admin","manager","staff"].indexOf(r)<0)return;S.role=r;S.idorResult=null;S.payrollRun=null;audit("simulated sign-in as "+r);render();toast("Signed in (simulated) as "+C().users[r])}
+function render(){renderChrome();document.getElementById("view").innerHTML=VIEWS[S.view]();if(document.getElementById("payOut"))paintPay()}
+
+/* drag & drop + phone move controls */
+var dragId=null,dragKind=null;
+function dragStart(e,kind,id){dragKind=kind;dragId=id;if(e.dataTransfer){e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",id)}catch(_){}}}
+function dragOver(e){e.preventDefault();e.currentTarget.classList.add("drag-over")}
+function dragLeave(e){e.currentTarget.classList.remove("drag-over")}
+function arrFor(kind){return kind==="widget"?S.widgets:kind==="field"?C().customFields:S.order}
+function idxFor(kind,arr,id){return kind==="field"?arr.findIndex(function(x){return x.id===id}):arr.indexOf(id)}
+function dropOn(e,kind,target){
+  e.preventDefault();e.currentTarget.classList.remove("drag-over");
+  if(dragKind!==kind||!dragId||dragId===target)return;
+  var arr=arrFor(kind),from=idxFor(kind,arr,dragId);
+  if(from<0||idxFor(kind,arr,target)<0){dragId=null;return}
+  var item=arr.splice(from,1)[0];arr.splice(idxFor(kind,arr,target),0,item);
+  dragId=null;audit("reordered "+kind+"s by drag-and-drop");render();toast("Layout updated — in the real ERP this is saved per role");
+}
+function moveItem(kind,id,dir){
+  var arr=arrFor(kind),i=idxFor(kind,arr,id),j=i+dir;
+  if(i<0||j<0||j>=arr.length)return;
+  var t=arr[i];arr[i]=arr[j];arr[j]=t;render();
+}
+function dragTools(kind,id,label){
+  return '<span class="drag-tools"><button type="button" aria-label="Move '+esc(label)+' earlier" onclick="moveItem(\''+kind+"','"+id+'\',-1)">↑</button>'+
+         '<button type="button" aria-label="Move '+esc(label)+' later" onclick="moveItem(\''+kind+"','"+id+'\',1)">↓</button></span>';
+}
+function dragAttrs(kind,id){
+  return 'draggable="true" ondragstart="dragStart(event,\''+kind+"','"+id+'\')" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropOn(event,\''+kind+"','"+id+'\')"';
+}
+function restricted(what){
+  return '<section class="panel"><h2>'+what+'</h2><p class="lede">Role-based access, demonstrated live.</p>'+
+  '<div class="notice deny"><b>Not available to the Staff role.</b> '+esc(C().users.staff)+' can log containers, check stock and update daily work — but salaries and company finances are never sent to their session. Switch to the Admin or Manager demo above to see this screen.</div>'+
+  '<p style="margin:14px 0 0"><button class="btn" onclick="go(\'security\')">How access control works</button></p></section>';
+}
+function statusTag(s){
+  var map={"Paid":"green","Active":"green","Approved":"green","Received":"teal","On track":"green","Open":"blue",
+   "Awaiting approval":"amber","On leave":"amber","At risk":"coral","Overdue":"coral","Lead":"violet",
+   "Qualified":"blue","Proposal":"amber","Negotiation":"teal","Won":"green"};
+  return '<span class="tag t-'+(map[s]||"blue")+'">'+esc(s)+"</span>";
+}
+
+/* ================= Views ================= */
+var VIEWS={};
+
+VIEWS.dashboard=function(){
+  var t=totals(),low=lowStock();
+  var revenue=C().invoices.reduce(function(a,i){return a+i.amount},0);
+  var pipeline=C().deals.filter(function(d){return d.stage!=="Won"}).reduce(function(a,d){return a+d.value},0);
+  var W={
+   revenue:{label:"Invoiced this period",c:"green",val:canSeeMoney()?money(revenue):"Hidden for Staff",note:canSeeMoney()?C().invoices.filter(function(i){return i.status==="Overdue"}).length+" overdue invoice(s)":"Manager / Admin only",go:"finance"},
+   containers:{label:"Containers today",c:"amber",val:t.containers,note:"Inbound, all shifts",go:"operations"},
+   rolls:{label:"RFL rolls used today",c:"coral",val:t.rolls,note:"Issued and consumed",go:"operations"},
+   lowstock:{label:"Low-stock items",c:"teal",val:low.length,note:low.length?low.map(function(i){return i.name}).join(", "):"Everything above minimum",go:"inventory"},
+   payroll:{label:"Monthly basic payroll",c:"violet",val:canSeeMoney()?money(payrollTotal()):"Hidden for Staff",note:C().employees.length+" employees",go:"payroll"},
+   pipeline:{label:"Open sales pipeline",c:"blue",val:canSeeMoney()?money(pipeline):C().deals.length+" deals",note:C().deals.length+" deals in CRM",go:"sales"}
+  };
+  var cards=S.widgets.map(function(id){var w=W[id];
+    return '<div class="card draggable" '+dragAttrs("widget",id)+'>'+
+    '<div class="widget-head"><span class="grip" aria-hidden="true">⠿</span><span class="lbl">'+w.label+"</span>"+dragTools("widget",id,w.label)+"</div>"+
+    '<div class="big">'+w.val+'</div><p>'+esc(w.note)+'</p>'+
+    '<button class="btn ghost small" onclick="go(\''+w.go+'\')">Open</button></div>'}).join("");
+  var alerts=low.map(function(i){return '<div class="rec"><div class="main"><b>'+esc(i.name)+'</b><span class="meta">'+i.id+" · "+esc(i.loc)+'</span></div><span class="val">'+i.qty+" / min "+i.min+" "+esc(i.unit)+'</span><span class="tag t-coral">Reorder</span></div>'}).join("");
+  return '<section class="panel"><h2>'+esc(C().name)+' dashboard</h2>'+
+  '<p class="lede">Template in use: <b>'+esc(S.appliedTemplate)+'</b>. Drag any widget to rearrange it — on a phone, use the ↑ ↓ buttons. Every figure below is calculated live from this company\'s sample records, so log a container or approve an order and the dashboard moves.</p>'+
+  '<div class="grid g3">'+cards+"</div></section>"+
+  '<section class="panel"><h3>Needs attention</h3><div class="records">'+(alerts||'<div class="empty">No low-stock alerts.</div>')+"</div>"+
+  '<div class="row-flex" style="margin-top:14px"><button class="btn teal" onclick="go(\'operations\')">Quick-log containers &amp; rolls</button>'+
+  '<button class="btn ghost" onclick="exportCSV()">Export my inventory (CSV)</button></div>'+
+  '<p class="lede" style="margin:10px 0 0">The export contains only '+esc(C().name)+' records — exports are tenant-scoped exactly like screens.</p></section>';
+};
+
+VIEWS.templates=function(){
+  var f=S.templateFilter;
+  var list=TEMPLATES.filter(function(t){return f==="all"||t[1]===f||t[1]==="both"});
+  var btns=[["all","All businesses"],["small","Small business"],["large","Large business"]].map(function(b){
+    return '<button class="chip-btn" aria-pressed="'+(f===b[0])+'" onclick="S.templateFilter=\''+b[0]+'\';render()">'+b[1]+"</button>"}).join("");
+  var cards=list.map(function(t){
+    var i=TEMPLATES.indexOf(t);
+    var size=t[1]==="small"?"Small business":t[1]==="large"?"Large business":"Small → large";
+    return '<div class="card"><div class="row-flex"><h3 style="margin:0">'+esc(t[0])+'</h3><span class="spacer"></span><span class="tag t-violet">'+size+"</span></div>"+
+    "<p>"+esc(t[2])+'</p><div class="row-flex" style="margin-bottom:12px">'+t[3].map(function(id){return '<span class="tag t-'+mod(id).c+'">'+esc(mod(id).label)+"</span>"}).join("")+"</div>"+
+    (S.appliedTemplate===t[0]?'<span class="tag t-green">Template in use</span>':'<button class="btn small" onclick="applyTemplate('+i+')">Use this template</button>')+"</div>"}).join("");
+  return '<section class="panel"><h2>Industry templates</h2><p class="lede">A baby business and a multi-plant group start from the same engine. Applying a template switches the right modules on — then reshape anything in the drag-&amp;-drop builder. Nothing is lost when a module is off.</p>'+
+  '<div class="toolbar">'+btns+'</div><div class="grid g2">'+cards+"</div></section>";
+};
+function applyTemplate(i){
+  var t=TEMPLATES[i];S.appliedTemplate=t[0];
+  MODULES.forEach(function(m){S.enabled[m.id]=!!m.core||t[3].indexOf(m.id)>-1});
+  audit("applied template "+t[0]);render();toast(t[0]+" template applied — menu updated");
+}
+
+VIEWS.builder=function(){
+  var rows=S.order.map(function(id){var m=mod(id);
+    return '<div class="rec draggable" '+dragAttrs("module",id)+'><span class="grip" aria-hidden="true">⠿</span>'+
+    '<span class="mono c-'+m.c+'">'+m.code+'</span><div class="main"><b>'+esc(m.label)+'</b><span class="sub2">'+esc(m.desc)+"</span></div>"+
+    (m.core?'<span class="tag t-blue">Always on</span>':
+      '<label class="switch"><input type="checkbox" '+(S.enabled[id]?"checked":"")+' onchange="toggleModule(\''+id+'\',this.checked)"> '+(S.enabled[id]?"On":"Off")+"</label>")+
+    dragTools("module",id,m.label)+"</div>"}).join("");
+  return '<section class="panel"><h2>Drag-&amp;-drop builder</h2>'+
+  '<p class="lede">The Ycode-style visual engine, in miniature: drag modules into your order (or use ↑ ↓ on a phone), switch off what your business does not need, and the menu follows instantly. In the real system the same builder edits fields, forms, workflow stages and dashboard widgets, with draft preview, undo, version history and role-based publishing — so a supervisor can customise safely without breaking stock or ledger rules.</p>'+
+  (S.role==="staff"?'<div class="notice info" style="margin-bottom:14px">Staff can preview the builder here; in the real ERP only Admins publish layout changes.</div>':"")+
+  '<div class="records">'+rows+"</div>"+
+  '<div class="row-flex" style="margin-top:14px"><button class="btn teal" onclick="publishLayout()">Publish layout (demo)</button>'+
+  '<button class="btn ghost" onclick="go(\'custom\')">Add custom fields &amp; entities</button></div></section>';
+};
+function toggleModule(id,on){S.enabled[id]=on;audit((on?"enabled":"disabled")+" module "+id);render()}
+function publishLayout(){audit("published layout v"+(C().audit.length+2));toast("Layout published in this demo session — reload resets it")}
+
+VIEWS.operations=function(){
+  var t=totals();
+  var rows=C().logs.map(function(l){
+    return '<div class="rec"><div class="main"><b>'+esc(l.note||"Inbound entry")+'</b><span class="meta">'+esc(l.time)+" · "+esc(l.shift)+' shift</span></div>'+
+    '<span class="tag t-amber">'+l.containers+' containers</span><span class="tag t-coral">'+l.rolls+" rolls</span></div>"}).join("");
+  return '<section class="panel"><h2>Inbound containers &amp; RFL rolls</h2>'+
+  '<p class="lede">Floor capture in under 30 seconds: the gate supervisor logs what arrived and what RFL issued, and the daily summary builds itself — no chasing chat messages at midnight.</p>'+
+  '<div class="grid g2" style="margin-bottom:16px">'+
+    '<div class="card"><span class="lbl">Containers today</span><div class="big">'+t.containers+'</div><p>Across '+C().logs.length+' entries, all shifts</p></div>'+
+    '<div class="card"><span class="lbl">RFL rolls used today</span><div class="big">'+t.rolls+'</div><p>Issued and consumed</p></div></div>'+
+  '<h3>Quick-log an entry</h3><form onsubmit="return quickLog(event)"><div class="form-grid">'+
+    '<div><label class="f" for="qC">Containers received</label><input id="qC" type="number" min="0" max="999" value="2" required></div>'+
+    '<div><label class="f" for="qR">Rolls used (RFL)</label><input id="qR" type="number" min="0" max="9999" value="18" required></div>'+
+    '<div><label class="f" for="qS">Shift</label><select id="qS"><option>Morning</option><option>Afternoon</option><option>Night</option></select></div>'+
+    '<div><label class="f" for="qN">Note</label><input id="qN" type="text" maxlength="80" placeholder="e.g. Dock 3, paper rolls"></div>'+
+    '<div class="full"><button class="btn teal" type="submit">Add to today\'s log</button></div></div></form></section>'+
+  '<section class="panel"><h3>Today\'s log — '+esc(C().name)+'</h3><div class="records">'+rows+"</div></section>";
+};
+function quickLog(e){
+  e.preventDefault();
+  var c=Math.round(clampNum(document.getElementById("qC").value,0,999));
+  var r=Math.round(clampNum(document.getElementById("qR").value,0,9999));
+  var now=new Date();
+  C().logs.push({time:String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),
+    shift:document.getElementById("qS").value,containers:c,rolls:r,
+    note:document.getElementById("qN").value.trim().slice(0,80)||"Quick-log entry"});
+  audit("quick-logged "+c+" containers, "+r+" rolls");render();
+  toast("Logged. Today: "+totals().containers+" containers, "+totals().rolls+" rolls");
+  return false;
+}
+
+VIEWS.payroll=function(){
+  if(!canSeeMoney())return restricted("HR &amp; payroll");
+  var q=S.empSearch.toLowerCase();
+  var rows=C().employees.filter(function(e){return !q||(e.name+" "+e.role+" "+e.dept+" "+e.id).toLowerCase().indexOf(q)>-1}).map(function(e){
+    return '<div class="rec"><div class="main"><b>'+esc(e.name)+'</b><span class="meta">'+e.id+" · "+esc(e.dept)+'</span><div class="sub2">'+esc(e.role)+'</div></div>'+
+    '<span class="val">'+money(e.basic)+'/mo</span>'+statusTag(e.status)+"</div>"}).join("");
+  var opts=C().employees.map(function(e,i){return '<option value="'+i+'"'+(S.pay.emp===i?" selected":"")+">"+esc(e.name)+" — "+esc(e.role)+"</option>"}).join("");
+  return '<section class="panel"><h2>HR &amp; payroll</h2>'+
+  '<p class="lede">Employees, contracts, attendance, shifts, leave, overtime, allowances, loans and payslips. Try the live calculation: change any number and the payslip recomputes. Tax and social rules are configurable per country and company.</p>'+
+  '<div class="grid g2"><div>'+
+    '<label class="f" for="pEmp">Employee</label><select id="pEmp" onchange="S.pay.emp=+this.value;render()">'+opts+'</select>'+
+    '<div class="form-grid" style="grid-template-columns:1fr 1fr;margin-top:12px">'+
+    '<div><label class="f" for="pOt">Overtime hours (×1.5)</label><input id="pOt" type="number" min="0" max="200" value="'+S.pay.ot+'" oninput="S.pay.ot=clampNum(this.value,0,200);paintPay()"></div>'+
+    '<div><label class="f" for="pAl">Allowances</label><input id="pAl" type="number" min="0" value="'+S.pay.allow+'" oninput="S.pay.allow=clampNum(this.value,0,1000000);paintPay()"></div>'+
+    '<div><label class="f" for="pDe">Deductions / loan</label><input id="pDe" type="number" min="0" value="'+S.pay.deduct+'" oninput="S.pay.deduct=clampNum(this.value,0,1000000);paintPay()"></div>'+
+    '<div><label class="f" for="pTx">Tax %</label><input id="pTx" type="number" min="0" max="60" value="'+S.pay.tax+'" oninput="S.pay.tax=clampNum(this.value,0,60);paintPay()"></div></div>'+
+    '<div class="row-flex" style="margin-top:14px"><button class="btn teal" onclick="runPayroll()">Run payroll for all '+C().employees.length+' employees</button></div>'+
+    (S.payrollRun?'<div class="notice ok" style="margin-top:12px">'+S.payrollRun+"</div>":"")+
+  '</div><div class="calc-out" id="payOut"></div></div></section>'+
+  '<section class="panel"><h3>Employees — '+esc(C().name)+'</h3>'+
+  '<div class="toolbar"><input type="search" placeholder="Search name, role, department, ID…" value="'+esc(S.empSearch)+'" oninput="S.empSearch=this.value;render();refocus(this)" aria-label="Search employees"></div>'+
+  '<div class="records">'+(rows||'<div class="empty">No employees match that search.</div>')+"</div></section>";
+};
+function payCalc(e,ot,allow,deduct,taxPct){
+  ot=clampNum(ot,0,200);allow=clampNum(allow,0,1000000);deduct=clampNum(deduct,0,1000000);taxPct=clampNum(taxPct,0,60);
+  var otPay=ot*(e.basic/160)*1.5, gross=e.basic+otPay+allow, tax=gross*taxPct/100, net=gross-tax-deduct;
+  return{otPay:otPay,gross:gross,tax:tax,net:net};
+}
+function paintPay(){
+  var el=document.getElementById("payOut");if(!el)return;
+  var e=C().employees[S.pay.emp],p=payCalc(e,S.pay.ot,S.pay.allow,S.pay.deduct,S.pay.tax);
+  el.innerHTML="<h3 style='color:#fff'>Payslip — "+esc(e.name)+"</h3><table>"+
+  "<tr><td>Basic salary</td><td>"+money(e.basic)+"</td></tr>"+
+  "<tr><td>Overtime "+S.pay.ot+"h × 1.5</td><td>+"+money(p.otPay)+"</td></tr>"+
+  "<tr><td>Allowances</td><td>+"+money(S.pay.allow)+"</td></tr>"+
+  "<tr><td>Gross pay</td><td>"+money(p.gross)+"</td></tr>"+
+  "<tr><td>Tax ("+S.pay.tax+"%)</td><td>−"+money(p.tax)+"</td></tr>"+
+  "<tr><td>Deductions / loan</td><td>−"+money(S.pay.deduct)+"</td></tr>"+
+  "<tr class='total'><td>Net pay</td><td>"+money(p.net)+"</td></tr></table>";
+}
+function runPayroll(){
+  if(!canSeeMoney())return;
+  var total=C().employees.reduce(function(a,e){return a+payCalc(e,S.pay.ot,S.pay.allow,S.pay.deduct,S.pay.tax).net},0);
+  S.payrollRun="Payroll run complete (demo): <b>"+C().employees.length+" payslips</b>, total net <b>"+money(total)+"</b>. In the real ERP this posts straight into Finance and locks the period.";
+  audit("ran payroll, net "+money(total));render();toast("Payroll run complete");
+}
+function refocus(el){var n=document.querySelector('input[type=search]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}
+
+VIEWS.finance=function(){
+  if(!canSeeMoney())return restricted("Finance");
+  var revenue=C().invoices.reduce(function(a,i){return a+i.amount},0);
+  var exp=C().expenses.reduce(function(a,e){return a+e[1]},0);
+  var pay=payrollTotal(), profit=revenue-exp-pay, max=Math.max(revenue,exp,pay,1);
+  function bar(label,val,cls){return '<div style="margin-bottom:12px"><div class="row-flex"><span class="lbl">'+label+'</span><span class="spacer"></span><b>'+money(val)+'</b></div><div class="bar"><i class="'+cls+'" style="width:'+Math.max(2,Math.abs(val)/max*100)+'%"></i></div></div>'}
+  var rows=C().invoices.map(function(i,idx){
+    return '<div class="rec"><div class="main"><b>'+esc(i.customer)+'</b><span class="meta">'+i.id+" · due "+esc(i.due)+'</span></div>'+
+    '<span class="val">'+money(i.amount)+"</span>"+statusTag(i.status)+
+    (i.status!=="Paid"?'<button class="btn ghost small" onclick="payInvoice('+idx+')">Mark paid</button>':"")+"</div>"}).join("");
+  var exps=C().expenses.map(function(e){return '<div class="rec"><div class="main"><b>'+esc(e[0])+'</b></div><span class="val">'+money(e[1])+"</span></div>"}).join("");
+  return '<section class="panel"><h2>Finance</h2><p class="lede">Chart of accounts, journals, invoices, bills, payments, bank and cash, receivables and payables, trial balance and period lock — summarised here as a live profit &amp; loss. Mark an invoice paid and watch the picture change.</p>'+
+  '<div class="grid g2"><div class="card"><h3>Profit &amp; loss — this period</h3>'+
+  bar("Revenue invoiced",revenue,"")+bar("Operating expenses",exp,"amber")+bar("Payroll (basic)",pay,"violet")+
+  '<div class="row-flex" style="margin-top:6px"><span class="lbl">Operating result</span><span class="spacer"></span><span class="big" style="font-size:1.25rem;color:var(--'+(profit>=0?"green":"coral")+')">'+money(profit)+"</span></div></div>"+
+  '<div><h3>Expenses</h3><div class="records">'+exps+"</div></div></div></section>"+
+  '<section class="panel"><h3>Invoices — '+esc(C().name)+' only</h3><div class="records">'+rows+"</div></section>";
+};
+function payInvoice(i){if(!canSeeMoney()||!C().invoices[i])return;C().invoices[i].status="Paid";C().invoices[i].due="—";audit("marked "+C().invoices[i].id+" paid");render();toast("Invoice marked paid")}
+
+VIEWS.inventory=function(){
+  var q=S.invSearch.toLowerCase();
+  var list=C().inventory.filter(function(i){
+    return (!q||(i.name+" "+i.id+" "+i.loc).toLowerCase().indexOf(q)>-1) &&
+           (S.invFilter==="all"||(S.invFilter==="low"?i.qty<i.min:i.qty>=i.min))});
+  var rows=list.map(function(i){
+    var idx=C().inventory.indexOf(i), pct=Math.min(100,i.qty/Math.max(i.min*2,1)*100);
+    return '<div class="rec"><div class="main"><b>'+esc(i.name)+'</b><span class="meta">'+i.id+" · "+esc(i.loc)+(canSeeMoney()?" · cost "+money(i.cost):"")+'</span>'+
+    '<div class="bar"><i class="'+(i.qty<i.min?"coral":"")+'" style="width:'+pct+'%"></i></div></div>'+
+    '<span class="val">'+i.qty+" "+esc(i.unit)+'</span><span class="sub2">min '+i.min+"</span>"+
+    (i.qty<i.min?'<span class="tag t-coral">Low</span>':'<span class="tag t-green">In stock</span>')+
+    '<span class="qty"><button type="button" aria-label="Decrease '+esc(i.name)+'" onclick="adjustStock('+idx+',-5)">−</button>'+
+    '<button type="button" aria-label="Increase '+esc(i.name)+'" onclick="adjustStock('+idx+',5)">+</button></span></div>'}).join("");
+  var cf=C().customFields.filter(function(f){return f.entity==="Inventory"});
+  return '<section class="panel"><h2>Inventory</h2><p class="lede">Multi-warehouse stock with bins, lots, barcodes and low-stock alerts. Search, filter, and adjust quantities with − / + (5 at a time).'+
+  (cf.length?' Custom fields on this entity: <b>'+cf.map(function(f){return esc(f.name)}).join(", ")+"</b>.":"")+"</p>"+
+  '<div class="toolbar"><input type="search" placeholder="Search item, SKU or location…" value="'+esc(S.invSearch)+'" oninput="S.invSearch=this.value;render();refocus(this)" aria-label="Search inventory">'+
+  '<select onchange="S.invFilter=this.value;render()" aria-label="Stock filter">'+
+  [["all","All stock"],["low","Low stock only"],["ok","In stock only"]].map(function(o){return '<option value="'+o[0]+'"'+(S.invFilter===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select>"+
+  '<button class="btn ghost" onclick="exportCSV()">Export CSV</button></div>'+
+  '<div class="records">'+(rows||'<div class="empty">Nothing matches — try another search.</div>')+"</div></section>";
+};
+function adjustStock(i,d){var it=C().inventory[i];if(!it)return;it.qty=Math.round(clampNum(it.qty+d,0,10000000));audit("adjusted "+it.id+" by "+d);render()}
+function exportCSV(){
+  var lines=["id,item,location,qty,minimum,unit"].concat(C().inventory.map(function(i){
+    return [i.id,'"'+i.name.replace(/"/g,'""')+'"','"'+i.loc.replace(/"/g,'""')+'"',i.qty,i.min,i.unit].join(",")}));
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));
+  a.download=C().prefix.toLowerCase()+"-inventory-demo.csv";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  audit("exported tenant-scoped inventory CSV");toast("CSV exported — "+C().name+" records only");
+}
+
+VIEWS.purchasing=function(){
+  var rows=C().pos.map(function(p,i){
+    return '<div class="rec"><div class="main"><b>'+esc(p.item)+'</b><span class="meta">'+p.id+" · "+esc(p.supplier)+'</span></div>'+
+    (canSeeMoney()?'<span class="val">'+money(p.amount)+"</span>":"")+statusTag(p.status)+
+    (p.status==="Awaiting approval"?(S.role==="staff"?'<span class="sub2">Manager approves</span>':'<button class="btn small" onclick="advancePO('+i+')">Approve</button>'):
+     p.status==="Approved"?'<button class="btn ghost small" onclick="advancePO('+i+')">Receive goods</button>':"")+"</div>"}).join("");
+  return '<section class="panel"><h2>Purchasing</h2><p class="lede">Suppliers, purchase orders, approval chains and goods receiving. Approvals respect roles: Staff can receive goods, but only a Manager or Admin approves spend.</p>'+
+  '<div class="records">'+rows+"</div></section>";
+};
+function advancePO(i){var p=C().pos[i];if(!p||(p.status==="Awaiting approval"&&S.role==="staff")||p.status==="Received")return;p.status=p.status==="Awaiting approval"?"Approved":"Received";audit(p.id+" → "+p.status);render();toast(p.id+" is now "+p.status)}
+
+VIEWS.sales=function(){
+  var stages=["Lead","Qualified","Proposal","Negotiation","Won"];
+  var rows=C().deals.map(function(d,i){
+    return '<div class="rec"><div class="main"><b>'+esc(d.name)+'</b><span class="meta">'+d.id+" · "+esc(d.company)+'</span>'+
+    '<div class="bar"><i class="blue" style="width:'+((stages.indexOf(d.stage)+1)/stages.length*100)+'%"></i></div></div>'+
+    (canSeeMoney()?'<span class="val">'+money(d.value)+"</span>":"")+statusTag(d.stage)+
+    (d.stage!=="Won"?'<button class="btn ghost small" onclick="advanceDeal('+i+')">Move forward →</button>':'<span class="tag t-green">Order created</span>')+"</div>"}).join("");
+  return '<section class="panel"><h2>Sales &amp; CRM</h2><p class="lede">One pipeline from first lead to invoice: Lead → Qualified → Proposal → Negotiation → Won. Move a deal forward and, at Won, the real ERP raises the sales order and reserves stock automatically.</p>'+
+  '<div class="records">'+rows+"</div></section>";
+};
+function advanceDeal(i){var s=["Lead","Qualified","Proposal","Negotiation","Won"],d=C().deals[i];if(!d)return;d.stage=s[Math.min(s.length-1,s.indexOf(d.stage)+1)];audit(d.id+" → "+d.stage);render();toast(d.name+": "+d.stage)}
+
+VIEWS.manufacturing=function(){
+  var rows=C().work.map(function(w,i){
+    return '<div class="rec"><div class="main"><b>'+esc(w.name)+'</b><span class="meta">'+w.id+" · "+esc(w.line)+" · due "+esc(w.due)+'</span>'+
+    '<div class="bar"><i class="amber" style="width:'+w.pct+'%"></i></div></div>'+
+    '<span class="val">'+w.pct+'%</span>'+
+    (w.pct<100?'<button class="btn ghost small" onclick="advanceWork('+i+')">Record progress +10%</button>':'<span class="tag t-green">Complete · QC passed</span>')+"</div>"}).join("");
+  return '<section class="panel"><h2>Manufacturing &amp; operations work</h2><p class="lede">Work orders, bills of material, routing, quality checks and scrap — with roll and material consumption posted back to inventory as work is recorded.</p>'+
+  '<div class="records">'+rows+"</div></section>";
+};
+function advanceWork(i){var w=C().work[i];if(!w)return;w.pct=Math.min(100,w.pct+10);audit(w.id+" progress "+w.pct+"%");render()}
+
+VIEWS.projects=function(){
+  var rows=C().projects.map(function(p,i){
+    return '<div class="rec"><div class="main"><b>'+esc(p.name)+'</b><span class="meta">'+p.id+" · owner "+esc(p.owner)+'</span>'+
+    '<div class="bar"><i class="violet" style="width:'+p.pct+'%"></i></div></div>'+
+    '<span class="val">'+p.pct+'%</span>'+statusTag(p.status)+
+    (p.pct<100?'<button class="btn ghost small" onclick="advanceProj('+i+')">+10%</button>':"")+"</div>"}).join("");
+  return '<section class="panel"><h2>Projects</h2><p class="lede">Tasks, owners, budgets and milestones for everything that is not a stock movement — from a store opening to a plant automation programme.</p>'+
+  '<div class="records">'+rows+"</div></section>";
+};
+function advanceProj(i){var p=C().projects[i];if(!p)return;p.pct=Math.min(100,p.pct+10);if(p.pct>=100)p.status="On track";audit(p.id+" progress "+p.pct+"%");render()}
+
+VIEWS.custom=function(){
+  var fields=C().customFields.map(function(f){
+    return '<div class="rec draggable" '+dragAttrs("field",f.id)+'><span class="grip" aria-hidden="true">⠿</span><div class="main"><b>'+esc(f.name)+'</b><span class="sub2">on '+esc(f.entity)+'</span></div><span class="tag t-teal">'+esc(f.type)+"</span>"+dragTools("field",f.id,f.name)+"</div>"}).join("");
+  var ents=C().customEntities.map(function(e,ei){
+    return '<div class="card"><h3><span class="mono c-green">CU</span>'+esc(e.name)+'</h3>'+
+    '<p>Fields: '+e.fields.map(esc).join(" · ")+'</p><div class="records">'+
+    (e.records.map(function(r){return '<div class="rec"><div class="main"><b>'+esc(r[0])+'</b><span class="sub2">'+esc(r[1]||"")+"</span></div></div>"}).join("")||'<div class="empty">No records yet.</div>')+
+    '</div><form onsubmit="return addCustomRecord(event,'+ei+')" style="margin-top:12px"><div class="form-grid" style="grid-template-columns:1fr 1fr">'+
+    '<div><label class="f">'+esc(e.fields[0])+'<input type="text" name="a" maxlength="60" required aria-label="'+esc(e.fields[0])+'"></label></div>'+
+    '<div><label class="f">'+esc(e.fields[1]||"Detail")+'<input type="text" name="b" maxlength="60" aria-label="'+esc(e.fields[1]||"Detail")+'"></label></div>'+
+    '<div class="full"><button class="btn ghost small" type="submit">Add record</button></div></div></form></div>'}).join("");
+  return '<section class="panel"><h2>Custom fields &amp; entities</h2>'+
+  '<p class="lede">This is how one ERP fits every business: when your company needs something no template predicted, you add it yourself — no developer, no upgrade project. Everything you create here is validated and safely encoded, and resets on reload.</p>'+
+  '<div class="grid g2"><div class="card"><h3>Add a custom field</h3>'+
+  '<form onsubmit="return addField(event)"><label class="f" for="cfE">Entity</label><select id="cfE"><option>Inventory</option><option>Employees</option><option>Invoices</option><option>Containers</option></select>'+
+  '<div style="height:10px"></div><label class="f" for="cfN">Field name</label><input id="cfN" type="text" maxlength="50" placeholder="e.g. Expiry date" required>'+
+  '<div style="height:10px"></div><label class="f" for="cfT">Type</label><select id="cfT"><option>Text</option><option>Number</option><option>Date</option><option>Yes / No</option><option>Dropdown</option></select>'+
+  '<div style="height:12px"></div><button class="btn teal" type="submit">Add field</button></form>'+
+  '<h3 style="margin-top:18px">Your custom fields</h3><p>Drag fields into order, or use ↑ ↓ on a phone.</p><div class="records">'+fields+"</div></div>"+
+  '<div class="card"><h3>Create a brand-new entity</h3>'+
+  '<form onsubmit="return addEntity(event)"><label class="f" for="ceN">Entity name</label><input id="ceN" type="text" maxlength="40" placeholder="e.g. Delivery routes" required>'+
+  '<div style="height:10px"></div><label class="f" for="ceA">First field</label><input id="ceA" type="text" maxlength="40" placeholder="e.g. Route code" required>'+
+  '<div style="height:10px"></div><label class="f" for="ceB">Second field</label><input id="ceB" type="text" maxlength="40" placeholder="e.g. Area">'+
+  '<div style="height:12px"></div><button class="btn" type="submit">Create entity</button></form>'+
+  '<p style="margin-top:12px">In the real ERP a new entity instantly gets search, filters, permissions, audit history, import/export and dashboard widgets.</p></div></div></section>'+
+  '<section class="panel"><h3>Your entities</h3><div class="grid g2">'+ents+"</div></section>";
+};
+function addField(e){e.preventDefault();
+  var name=document.getElementById("cfN").value.trim().slice(0,50);
+  if(!name){toast("Give the field a name first");return false}
+  C().customFields.push({id:"f"+(++S.seq)+"-"+C().customFields.length,entity:document.getElementById("cfE").value,name:name,type:document.getElementById("cfT").value});
+  audit("added custom field");render();toast("Custom field added — check the Inventory screen");return false}
+function addEntity(e){e.preventDefault();
+  var name=document.getElementById("ceN").value.trim().slice(0,40),fa=document.getElementById("ceA").value.trim().slice(0,40);
+  if(!name||!fa){toast("Name the entity and its first field");return false}
+  C().customEntities.push({name:name,
+    fields:[fa,document.getElementById("ceB").value.trim().slice(0,40)||"Detail"],records:[]});
+  audit("created custom entity");render();toast("Entity created — add its first record below");return false}
+function addCustomRecord(e,i){e.preventDefault();var f=e.target;
+  if(!C().customEntities[i]||!f.a.value.trim())return false;
+  C().customEntities[i].records.push([f.a.value.trim().slice(0,60),f.b.value.trim().slice(0,60)]);audit("added custom record");render();return false}
+
+VIEWS.security=function(){
+  var other=Object.keys(COMPANIES).filter(function(k){return k!==S.company})[0];
+  var cards=[
+   ["01","coral","Tenant isolation — your data only","Every record belongs to one company. In the real system the server checks ownership on every by-ID read, update, delete, report and export, so changing or guessing an ID returns “not found” with zero leaked fields. This is object-level authorization (IDOR prevention), enforced server-side — never just hidden in the interface. Try it live below."],
+   ["02","violet","Login & sign-up flow","Real deployment: invite-only sign-up by a company admin, email verification, then sign-in with a hashed password (Argon2/bcrypt — never stored or logged in plain text), followed by an MFA authenticator code when the company requires it. This public demo deliberately has no password field at all; the role picker and the MFA flow below are simulations with demo codes only."],
+   ["03","blue","Role-based, least-privilege access","Admin, Manager and Staff see different systems. Permissions are per module and per action — approve spend, run payroll, export, publish layouts — and are re-checked on the server for every request. Switch to the Staff demo and open Payroll to see it."],
+   ["04","teal","Sessions, MFA on & lockout","MFA is switched on: authenticator-app enrolment, a code challenge at sign-in, single-use codes that expire, and an Admin policy to require MFA for every user — try the simulated flow below. Plus secure, httpOnly, SameSite session cookies with rotation and idle timeout, rate limiting and progressive lockout on repeated failures, and device/session revocation by admins."],
+   ["05","amber","Injection, XSS & CSRF defence","Parameterized queries everywhere (no string-built SQL), strict input validation and length limits, output encoding so typed text can never become script, CSRF tokens on every state-changing request, and unguessable record IDs."],
+   ["06","green","Audit logs & backups","Every create, edit, approval, export and permission change is written to an append-only audit log with user, time and before/after values. Automated encrypted backups with tested restore, plus per-company backup and export."]
+  ].map(function(c){
+    return '<div class="card sec-card"><h3><span class="mono c-'+c[1]+'">'+c[0]+"</span>"+c[2]+"</h3><p style='margin:0'>"+c[3]+"</p></div>"}).join("");
+  return '<section class="panel"><h2>Security design</h2>'+
+  '<p class="lede">An ERP holds salaries, prices and customer lists, so security is a feature, not a footnote. Password policy in the real system: minimum 12 characters, breached-password screening, no reuse, and reset only through a short-lived verified link.</p>'+
+  '<div class="grid g2">'+cards+"</div></section>"+mfaPanel()+
+  '<section class="panel"><h3>Try to break tenant isolation</h3>'+
+  '<p class="lede">You are signed in (simulated) to <b>'+esc(C().name)+'</b>. Ask for a record by ID — including one that belongs to another sample company — and see what comes back.</p>'+
+  '<div class="toolbar"><input type="text" id="idorId" style="flex:1 1 200px" placeholder="Record ID, e.g. '+C().invoices[0].id+'" aria-label="Record ID to open">'+
+  '<button class="btn" onclick="tryOpen()">Try to open</button></div>'+
+  '<div class="row-flex" style="margin-bottom:14px">'+
+  '<button class="btn ghost small" onclick="fillId(\''+C().invoices[0].id+'\')">Use my invoice ID ('+C().invoices[0].id+')</button>'+
+  '<button class="btn ghost small" onclick="fillId(\''+COMPANIES[other].invoices[0].id+'\')">Use another company\'s ID ('+COMPANIES[other].invoices[0].id+')</button></div>'+
+  (S.idorResult||"")+"</section>"+
+  '<section class="panel"><h3>Audit log — this demo session</h3>'+
+  '<p class="lede">Actions you take in this demo are recorded here, the way the real system records them permanently.</p>'+
+  '<div class="audit">'+(C().audit.length?C().audit.map(function(a){return "<div>"+esc(a)+"</div>"}).join(""):'<div>No actions yet — log a container, approve an order, or try the ID test above.</div>')+"</div></section>"+testingPanel();
+};
+function fillId(id){document.getElementById("idorId").value=id;tryOpen()}
+function tryOpen(){
+  var id=(document.getElementById("idorId").value||"").trim().toUpperCase();
+  if(!id){toast("Enter a record ID first");return}
+  /* Tenant-scoped lookup: only the current company's records are ever searched. */
+  var pool=[];
+  if(canSeeMoney())C().invoices.forEach(function(i){pool.push({id:i.id,what:"Invoice",title:i.customer,detail:money(i.amount)+" · "+i.status})});
+  C().inventory.forEach(function(i){pool.push({id:i.id,what:"Inventory",title:i.name,detail:i.qty+" "+i.unit+" · "+i.loc})});
+  if(canSeeMoney())C().employees.forEach(function(e){pool.push({id:e.id,what:"Employee",title:e.name,detail:e.role+" · "+e.dept})});
+  var hit=pool.filter(function(r){return r.id===id})[0];
+  if(hit){
+    audit("opened own record "+id);
+    S.idorResult='<div class="notice ok"><b>200 · '+esc(hit.what)+' '+esc(hit.id)+'</b><br>'+esc(hit.title)+' — '+esc(hit.detail)+'<br><span style="font-weight:500">This record belongs to '+esc(C().name)+', so your session may see it.</span></div>';
+  }else{
+    audit("DENIED by-ID access to "+id+" (not in tenant)");
+    S.idorResult='<div class="notice deny"><b>404 · Not found.</b><br><span style="font-weight:500">No record with that ID exists in '+esc(C().name)+'. The response is identical whether the ID belongs to another company or to nothing at all — no name, no amount, no hint it exists. The attempt was written to the audit log below.</span></div>';
+  }
+  render();
+  var el=document.getElementById("idorId");if(el)el.value=id;
+};
+
+/* ================= Simulated MFA (demo codes only) =================
+   No password, no TOTP secret, no QR secret: a random 6-digit demo code is
+   shown in the app for the sample account, kept in memory, and never logged. */
+function mfaAcct(){return C().mfa.accounts[S.role]}
+function mfaSetMsg(k,t){mfaAcct().msg={k:k,t:t}}
+function mfaIssue(purpose){
+  var a=mfaAcct(),code;
+  do{code=String(Math.floor(Math.random()*1000000)).padStart(6,"0")}
+  while(a.used.indexOf(code)>-1||code===a.code);
+  a.code=code;a.purpose=purpose;a.expiresAt=Date.now()+120000;a.attempts=0;a.msg=null;
+  audit("demo MFA "+(purpose==="enrol"?"enrolment":"sign-in")+" code issued (code never logged)");
+}
+function startMfaEnrolment(){var a=mfaAcct();if(a.enrolled)return;a.verified=false;mfaIssue("enrol");render()}
+function startMfaChallenge(){
+  var a=mfaAcct();
+  if(!a.enrolled){mfaSetMsg("info","Enrol this sample account first — the sign-in challenge comes after enrolment.");render();return}
+  a.verified=false;mfaIssue("signin");render();
+}
+function mfaFreshCode(){var a=mfaAcct();mfaIssue(a.purpose||(a.enrolled?"signin":"enrol"));render()}
+function mfaExpireNow(){
+  var a=mfaAcct();if(!a.code)return;
+  a.expiresAt=Date.now()-1000;
+  mfaSetMsg("info","That demo code has been expired on purpose. Submit it to see it rejected, or issue a fresh code.");
+  audit("demo MFA code expired (simulated)");render();
+}
+function mfaCheck(input){
+  var a=mfaAcct();input=String(input==null?"":input).trim();
+  if(a.used.indexOf(input)>-1){
+    mfaSetMsg("deny","Rejected — that code was already used. MFA codes are single-use, so a replayed or shoulder-surfed code cannot sign anyone in again. The attempt is in the audit log.");
+    audit("DENIED demo MFA code reuse (replay)");return false;
+  }
+  if(!a.code){mfaSetMsg("info","No demo code is active. Start enrolment or a sign-in challenge to issue one.");return false}
+  if(Date.now()>a.expiresAt){
+    a.code=null;
+    mfaSetMsg("deny","Rejected — that code has expired. Codes live for a short window only; issue a fresh one from the authenticator. The attempt is in the audit log.");
+    audit("DENIED expired demo MFA code");return false;
+  }
+  if(!/^\d{6}$/.test(input)||input!==a.code){
+    a.attempts++;
+    if(a.attempts>=5){
+      a.code=null;
+      mfaSetMsg("deny","Too many wrong codes — this code has been cancelled and the challenge locked. In the real system repeated failures also trigger sign-in lockout and an admin alert.");
+      audit("DENIED demo MFA challenge locked after 5 wrong codes");
+    }else{
+      mfaSetMsg("deny","Wrong code. "+(5-a.attempts)+" attempt(s) left before this code is cancelled. The failure is in the audit log — the code itself never is.");
+      audit("DENIED wrong demo MFA code (attempt "+a.attempts+" of 5)");
+    }
+    return false;
+  }
+  a.used.push(a.code);var purpose=a.purpose;a.code=null;a.attempts=0;
+  if(purpose==="enrol"){
+    a.enrolled=true;a.verified=false;
+    mfaSetMsg("ok","MFA enrolled for this sample account. Now run the sign-in challenge to see what every sign-in asks for — and try replaying the used code to watch it fail.");
+    audit("demo MFA enrolment confirmed for "+S.role);
+  }else{
+    a.verified=true;
+    mfaSetMsg("ok","Code verified — in the real system the session opens only now, after password and MFA. That code is spent: replay it below and it will be rejected.");
+    audit("demo MFA sign-in challenge passed for "+S.role);
+  }
+  return true;
+}
+function verifyMfa(e){e.preventDefault();mfaCheck(document.getElementById("mfaCode").value);render();return false}
+function mfaReplay(){var a=mfaAcct();if(a.used.length)mfaCheck(a.used[a.used.length-1]);render()}
+function setMfaPolicy(required){
+  if(S.role!=="admin")return;
+  C().mfa.required=!!required;
+  audit("Admin set MFA policy: "+(C().mfa.required?"required for every user":"optional"));
+  mfaSetMsg("info",C().mfa.required?"Policy saved (demo): every user in "+C().name+" must enrol in MFA and pass a code challenge at sign-in.":"Policy saved (demo): MFA is optional for "+C().name+". Enrolled users still get the code challenge.");
+  render();
+}
+function mfaPanel(){
+  var a=mfaAcct(),expired=a.code&&Date.now()>a.expiresAt;
+  var auth=a.code?'<div class="mfa-auth"><span class="lbl">Demo authenticator · sample account only · '+(a.purpose==="enrol"?"enrolment":"sign-in")+' code</span>'+
+    '<div class="mfa-code">'+a.code.slice(0,3)+" "+a.code.slice(3)+'</div>'+
+    (expired?'<span class="tag t-coral">Expired</span>':'<span class="tag t-teal">Valid for 2 minutes in this demo</span>')+
+    '<p>Shown here only so you can try the flow. In the real system the code exists only in the user\'s authenticator app — the ERP never displays, emails or logs it, and this demo generates no authenticator secret at all.</p></div>':"";
+  var form=a.code?'<form onsubmit="return verifyMfa(event)"><label class="f" for="mfaCode">6-digit code from the demo authenticator</label>'+
+    '<input class="mfa-input" id="mfaCode" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" aria-label="6-digit demo MFA code">'+
+    '<div class="row-flex" style="margin-top:12px"><button class="btn teal" type="submit">'+(a.purpose==="enrol"?"Confirm enrolment":"Verify and sign in (demo)")+'</button>'+
+    '<button class="btn ghost small" type="button" onclick="mfaFreshCode()">Issue a fresh demo code</button>'+
+    (expired?"":'<button class="btn ghost small" type="button" onclick="mfaExpireNow()">Expire this code now</button>')+"</div></form>":"";
+  var actions=!a.code?'<div class="row-flex" style="margin-top:12px">'+
+    (!a.enrolled?'<button class="btn teal" onclick="startMfaEnrolment()">Start MFA enrolment (demo)</button>':
+      '<button class="btn teal" onclick="startMfaChallenge()">Start sign-in MFA challenge</button>')+
+    (a.used.length?'<button class="btn ghost small" onclick="mfaReplay()">Replay the used demo code</button>':"")+"</div>":"";
+  return '<section class="panel"><h3>MFA is on — try enrolment and the sign-in challenge</h3>'+
+  '<p class="lede">You are '+esc(C().users[S.role])+' at <b>'+esc(C().name)+'</b>. In the real system enrolment means scanning a QR code with an authenticator app and confirming one code; this demo skips the QR and the secret entirely and shows a demo code in the app instead. The demo stays browsable without completing it — in the real system, a required MFA challenge must pass before the session opens. Wrong, expired and reused codes are all rejected and audit-logged, so try each one.</p>'+
+  '<div class="grid g2"><div class="card"><div class="row-flex"><h3 style="margin:0">This sample account</h3><span class="spacer"></span>'+
+  '<span class="tag '+(a.enrolled?"t-teal":"t-amber")+'">'+(a.enrolled?"Enrolled":"Not enrolled")+'</span>'+
+  (a.verified?'<span class="tag t-green">Code verified</span>':"")+"</div>"+
+  '<p>'+(a.enrolled?"Enrolled accounts get a code challenge at every sign-in, after the password.":"No authenticator is linked yet. Start enrolment, then confirm the demo code to switch this account on.")+"</p>"+
+  auth+form+actions+
+  (a.msg?'<div class="notice '+a.msg.k+'" style="margin-top:12px" role="status">'+esc(a.msg.t)+"</div>":"")+
+  '</div><div class="card"><h3>Company MFA policy</h3>'+
+  (S.role==="admin"
+    ? '<label class="switch"><input type="checkbox" '+(C().mfa.required?"checked":"")+' onchange="setMfaPolicy(this.checked)"> Require MFA for every user in '+esc(C().name)+"</label>"+
+      '<p>On by default. When required, anyone who has not enrolled is taken through enrolment at their next sign-in, and no session opens on a password alone. Policy changes are audit-logged.</p>'
+    : '<div class="notice info">MFA is <b>'+(C().mfa.required?"required for every user":"optional")+'</b> in '+esc(C().name)+'. Only an Admin can change that policy — switch to the Admin demo above to see the control.</div>')+
+  '<h3 style="margin-top:16px">Recovery codes</h3>'+
+  '<p style="margin:0">If a phone is lost, recovery codes are the way back in. In the real system they are issued once at enrolment, shown a single time to save somewhere safe, stored only as hashes, and each one works exactly once — using one is audit-logged and the user is prompted to re-enrol an authenticator. If the codes are gone too, a company Admin can reset MFA for that user, which is also audit-logged and ends their existing sessions. This demo issues no recovery codes, real or sample, so nothing here can be mistaken for a credential.</p>'+
+  "</div></div></section>";
+}
+function testingPanel(){
+  var items=[
+   ["Real drag gesture","Driving an actual pointer drag in the browser on the real system, alongside the phone ↑ ↓ move controls — not just calling the reorder code."],
+   ["Browser file-picker import & download","Exercising the browser's own file picker for import and a real file download for export, including what happens with the wrong file."],
+   ["Tablet layouts","Checking tablet-size viewports in the browser, between the phone and desktop layouts. This is emulated tablet sizing — no physical tablet is available in this environment, so no physical-device result is claimed."],
+   ["Load testing","Putting the real system under heavier volumes than this sample demo to see where it slows down before real users find out."],
+   ["Penetration-test-style security testing","Internal attack-style testing of sign-in, MFA, tenant isolation by ID and input handling. It is not an independent third-party penetration test — that still needs an outside firm before a production launch."],
+   ["CVE / dependency scan","Scanning the real system's dependencies for known vulnerabilities (CVEs) so outdated packages are found and updated."]
+  ].map(function(i){
+    return '<div class="test-row"><div class="main"><b>'+i[0]+'</b><span class="sub2">'+i[1]+'</span></div><span class="tag t-blue">This test round</span></div>'}).join("");
+  return '<section class="panel"><h3>Testing — the extra round now being run</h3>'+
+  '<p class="lede">Beyond the black-box and white-box passes already done, this additional round is being run on the real system. Results are reported when the round finishes; this page does not pre-claim a pass, and it names the two things this environment cannot provide — a physical tablet and an independent third-party penetration test.</p>'+
+  '<div class="records">'+items+"</div></section>";
+}
+
+audit("demo session started");
+render();
+</script>
+</body>
+</html>

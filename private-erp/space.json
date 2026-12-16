@@ -1,0 +1,8 @@
+{
+  "description": "A customizable ERP system with drag-and-drop modules and dashboard widgets that users can modify according to their needs, including inbound containers and roll usage tracking.",
+  "entry": "client/dist/index.html",
+  "name": "ERP System",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "erp-system"
+}

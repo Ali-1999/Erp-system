@@ -1,0 +1,8 @@
+{
+  "description": "A public demo of a customizable drag-and-drop ERP for every business, small or large, including payroll, finance, inventory, inbound containers and roll usage.",
+  "entry": "index.html",
+  "name": "ERP System Demo",
+  "platformVersion": 15,
+  "runtime": "static",
+  "slug": "erp-system-demo"
+}
